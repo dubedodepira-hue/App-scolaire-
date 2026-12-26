@@ -1,0 +1,342 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Studio TikTok</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* Layout: une colonne étroite type carnet de bord. Formulaire en haut, puis 30 jours de vidéos à ouvrir une par une. */
+:root{
+  --bg:#EEF2EF; --surface:#FFFFFF; --ink:#11201A; --muted:#55655D; --line:#D5DED8;
+  --accent:#0E7A5F; --accent-ink:#FFFFFF; --hot:#D8481F; --soft:#E3EBE6;
+  --display:'Bricolage Grotesque','Trebuchet MS',system-ui,sans-serif;
+  --body:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0C1512; --surface:#141F1A; --ink:#E7F0EB; --muted:#93A59B; --line:#24332B;
+    --accent:#3DD9A8; --accent-ink:#05281D; --hot:#FF8A63; --soft:#1B2A23; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C1512; --surface:#141F1A; --ink:#E7F0EB; --muted:#93A59B; --line:#24332B;
+  --accent:#3DD9A8; --accent-ink:#05281D; --hot:#FF8A63; --soft:#1B2A23; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--ink); font-family:var(--body); font-size:15px; line-height:1.5;
+  padding-block:20px 48px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap{max-width:720px; margin:0 auto; display:flex; flex-direction:column; gap:20px}
+h1,h2{font-family:var(--display); margin:0; text-wrap:balance; line-height:1.1}
+h1{font-size:clamp(30px,8vw,44px); font-weight:800; letter-spacing:-.02em}
+h2{font-size:20px; font-weight:800}
+p{margin:0}
+.lead{color:var(--muted); max-width:56ch}
+.tag{font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:700}
+header{display:flex; flex-direction:column; gap:10px}
+
+.panel{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:18px; display:flex; flex-direction:column; gap:14px}
+.sample{font-size:13px; color:var(--muted); background:var(--soft); border-radius:8px; padding:8px 10px}
+.grid{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+@media (max-width:520px){.grid{grid-template-columns:1fr}}
+.field{display:flex; flex-direction:column; gap:5px; min-width:0}
+.field.wide{grid-column:1/-1}
+label{font-size:13px; font-weight:700}
+.hint{font-size:12px; color:var(--muted); font-weight:400}
+input{
+  font:inherit; color:var(--ink); background:var(--bg); border:1px solid var(--line);
+  border-radius:9px; padding:10px 12px; min-width:0; width:100%;
+}
+input:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+button{font:inherit; cursor:pointer}
+.btn{
+  background:var(--accent); color:var(--accent-ink); border:0; border-radius:10px;
+  padding:12px 16px; font-weight:700;
+}
+.btn.ghost{background:transparent; color:var(--ink); border:1px solid var(--line)}
+.btn.small{padding:7px 12px; font-size:13px; border-radius:8px}
+.row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+
+.progress{display:flex; flex-direction:column; gap:8px}
+.bar{height:8px; background:var(--soft); border-radius:99px; overflow:hidden}
+.bar>i{display:block; height:100%; width:0; background:var(--accent); transition:width .25s}
+.meta{display:flex; justify-content:space-between; gap:10px; font-size:13px; color:var(--muted); flex-wrap:wrap}
+
+.weeks{display:flex; gap:8px; flex-wrap:wrap}
+.weeks button{
+  background:transparent; color:var(--ink); border:1px solid var(--line); border-radius:99px;
+  padding:6px 14px; font-size:13px; font-weight:500;
+}
+.weeks button[aria-pressed="true"]{background:var(--ink); color:var(--bg); border-color:var(--ink)}
+
+.days{display:flex; flex-direction:column; gap:10px; padding:0; margin:0; list-style:none}
+.day{background:var(--surface); border:1px solid var(--line); border-radius:12px}
+.day.done{opacity:.62}
+.day summary{
+  list-style:none; cursor:pointer; display:grid; grid-template-columns:auto 1fr auto; gap:12px;
+  align-items:start; padding:14px;
+}
+.day summary::-webkit-details-marker{display:none}
+.num{font-family:var(--display); font-weight:800; font-size:26px; line-height:1; min-width:2ch; text-align:right; color:var(--accent)}
+.stack{display:flex; flex-direction:column; gap:4px; min-width:0}
+.fmt{font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); font-weight:700}
+.hook{font-weight:700; overflow-wrap:anywhere}
+.chev{color:var(--muted); transition:transform .2s; padding-top:2px}
+.day[open] .chev{transform:rotate(90deg)}
+.detail{border-top:1px solid var(--line); padding:14px; display:flex; flex-direction:column; gap:14px}
+.beats{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:10px}
+.beats li{display:grid; grid-template-columns:76px 1fr; gap:10px}
+.beats b{font-size:12px; letter-spacing:.05em; text-transform:uppercase; color:var(--hot); padding-top:2px}
+.beats span{overflow-wrap:anywhere}
+.caption{background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:12px; white-space:pre-wrap; overflow-wrap:anywhere; font-size:14px}
+.kv{display:flex; gap:14px; flex-wrap:wrap; font-size:13px; color:var(--muted)}
+.kv b{color:var(--ink)}
+footer{font-size:12px; color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="tag">Plan de contenu TikTok · 30 jours</span>
+    <h1>Studio TikTok</h1>
+    <p class="lead">Décris ce que tu vends. Tu reçois une vidéo par jour pendant 30 jours : l'accroche, le script en 3 temps, la légende, les hashtags et l'heure conseillée. Il te reste à filmer.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="t-form">
+    <h2 id="t-form">Ton produit</h2>
+    <p class="sample">Les champs contiennent un exemple. Remplace-les par ton produit.</p>
+    <form id="form" class="grid" autocomplete="off">
+      <div class="field wide">
+        <label for="produit">Ce que tu vends <span class="hint">(avec l'article : le, la, les, un, une)</span></label>
+        <input id="produit" value="le savon au karité">
+      </div>
+      <div class="field">
+        <label for="probleme">Problème que tu règles</label>
+        <input id="probleme" value="la peau sèche">
+      </div>
+      <div class="field">
+        <label for="avantage">Ton plus grand avantage</label>
+        <input id="avantage" value="100 % naturel, fait à la main">
+      </div>
+      <div class="field">
+        <label for="cible">Pour qui</label>
+        <input id="cible" value="les femmes qui veulent prendre soin de leur peau">
+      </div>
+      <div class="field">
+        <label for="prix">Prix</label>
+        <input id="prix" value="2 500 FCFA">
+      </div>
+      <div class="field">
+        <label for="ville">Ville</label>
+        <input id="ville" value="Brazzaville">
+      </div>
+      <div class="field">
+        <label for="contact">WhatsApp pour commander</label>
+        <input id="contact" value="+242 06 000 00 00">
+      </div>
+      <div class="field wide row">
+        <button class="btn" type="submit" id="go">Créer mon plan de 30 jours</button>
+        <button class="btn ghost" type="button" id="copyall">Copier tout le plan</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="progress" aria-live="polite">
+    <div class="meta"><span id="count">0 vidéo publiée sur 30</span><span id="pct">0 %</span></div>
+    <div class="bar"><i id="fill"></i></div>
+  </section>
+
+  <div class="weeks" id="weeks" role="group" aria-label="Filtrer par semaine"></div>
+
+  <ol class="days" id="days"></ol>
+
+  <footer>Coche une vidéo quand elle est publiée. Ta progression reste sur cet appareil.</footer>
+</div>
+
+<script>
+(function(){
+  var FIELDS=['produit','probleme','avantage','cible','prix','ville','contact'];
+  var FORMATS=[
+    {nom:'Problème puis solution',
+     hooks:['{probleme} ? Regarde ce que j\'ai trouvé.','Tu en as marre de {probleme} ? Stop.','Si tu as {probleme}, cette vidéo est pour toi.'],
+     beats:[['0 à 3 s','Montre le problème en gros plan, sans parler. Texte à l\'écran : "{probleme}".'],['3 à 15 s','Sors {produit}. Dis en une phrase pourquoi c\'est différent : {avantage}.'],['15 à 25 s','Montre le résultat ou l\'usage en direct.']],
+     cta:'Écris "JE VEUX" en commentaire ou commande sur WhatsApp : {contact}.'},
+    {nom:'Avant et après',
+     hooks:['Avant / après : le résultat est fou.','Je n\'y croyais pas non plus.','Regarde la différence en 10 secondes.'],
+     beats:[['0 à 3 s','Plan "avant" tenu 2 secondes, avec le texte "Avant".'],['3 à 12 s','Transition rapide (clap, geste de la main) vers {produit}.'],['12 à 20 s','Plan "après" avec le texte "Après". Une phrase sur {avantage}.']],
+     cta:'Commande à {ville} ou en livraison : {contact}.'},
+    {nom:'Coulisses',
+     hooks:['Comment c\'est fait ? Je te montre tout.','Ce que personne ne voit avant que tu commandes.','Une journée de travail en 20 secondes.'],
+     beats:[['0 à 3 s','Commence au milieu de l\'action : mains, matériel, gestes rapides.'],['3 à 15 s','Enchaîne 4 ou 5 plans courts de fabrication ou de préparation de {produit}.'],['15 à 25 s','Plan final : le produit fini, bien rangé. Mentionne {avantage}.']],
+     cta:'Tu veux le tien ? Message sur WhatsApp : {contact}.'},
+    {nom:'Témoignage client',
+     hooks:['Ce que ma cliente m\'a écrit hier.','Un client revient pour la 3e fois. Voici pourquoi.','Leur avis vaut mieux que mes mots.'],
+     beats:[['0 à 3 s','Capture d\'écran d\'un vrai message client (cache le nom et le numéro).'],['3 à 15 s','Lis le message à voix haute. Montre {produit} dans ta main.'],['15 à 22 s','Remercie la personne. Rappelle {avantage}.']],
+     cta:'Rejoins les clients satisfaits de {ville} : {contact}.'},
+    {nom:'Prix et offre',
+     hooks:['Combien ça coûte vraiment ? {prix}.','{prix} : voilà ce que tu reçois.','Le prix est dans la vidéo. Regarde jusqu\'au bout.'],
+     beats:[['0 à 3 s','Montre {produit} et affiche "{prix}" en gros texte.'],['3 à 15 s','Explique ce que le client reçoit pour ce prix. Compare avec une dépense de tous les jours.'],['15 à 22 s','Rappelle la livraison ou le retrait à {ville}.']],
+     cta:'Commande maintenant : {contact}.'},
+    {nom:'Mythe contre vérité',
+     hooks:['On t\'a menti sur {probleme}.','Arrête de croire ça.','Mythe ou vérité ? Je réponds.'],
+     beats:[['0 à 3 s','Texte à l\'écran : "MYTHE", avec une idée reçue courante sur {probleme}.'],['3 à 15 s','Corrige avec un fait simple. Fais le lien avec {produit}.'],['15 à 22 s','Texte "VÉRITÉ" et ta conclusion en une phrase.']],
+     cta:'Enregistre la vidéo et envoie-la à quelqu\'un qui en a besoin.'},
+    {nom:'3 astuces',
+     hooks:['3 astuces contre {probleme}.','3 erreurs que font {cible}.','Fais ça avant de dépenser un franc de plus.'],
+     beats:[['0 à 3 s','Annonce : "3 astuces" avec les doigts à l\'écran.'],['3 à 18 s','Une astuce toutes les 5 secondes, texte court à l\'écran à chaque fois.'],['18 à 25 s','La 3e astuce utilise {produit}. Précise {avantage}.']],
+     cta:'Suis le compte pour la suite et commande sur {contact}.'},
+    {nom:'Réponse à un commentaire',
+     hooks:['Tu m\'as demandé : est-ce que ça marche ?','Réponse à ta question du jour.','Beaucoup me demandent ça. Voilà la réponse.'],
+     beats:[['0 à 3 s','Utilise la réponse vidéo TikTok à un commentaire (ou écris la question à l\'écran).'],['3 à 18 s','Réponds franchement, avec un exemple concret ou une démonstration de {produit}.'],['18 à 25 s','Invite à poser la prochaine question.']],
+     cta:'Une autre question ? Écris-la en commentaire.'},
+    {nom:'Comparaison',
+     hooks:['{produit} contre le même produit en boutique.','Pourquoi le mien coûte {prix}.','Regarde bien la différence.'],
+     beats:[['0 à 3 s','Mets côte à côte {produit} et une alternative courante.'],['3 à 15 s','Compare deux points : la qualité et l\'usage. Dis ton avantage : {avantage}.'],['15 à 22 s','Donne ton verdict honnêtement, sans critiquer personne.']],
+     cta:'Fais ton choix, et commande si ça te convient : {contact}.'},
+    {nom:'Une journée avec',
+     hooks:['Ma journée avec mes clients à {ville}.','5 h du matin : je prépare les commandes.','Un lundi comme les autres, ou presque.'],
+     beats:[['0 à 3 s','Heure à l\'écran ("6 h 30") et premier geste de la journée.'],['3 à 20 s','Plans rapides : préparation, emballage, livraison, échange avec un client.'],['20 à 28 s','Fin de journée, commandes prêtes pour demain.']],
+     cta:'Ta commande peut être dans le prochain lot : {contact}.'},
+    {nom:'Question à l\'audience',
+     hooks:['Tu préfères A ou B ? Dis-moi en commentaire.','Quel est ton plus gros problème avec {probleme} ?','Vote : que dois-je montrer demain ?'],
+     beats:[['0 à 3 s','Pose la question face caméra, texte des deux choix à l\'écran.'],['3 à 12 s','Montre rapidement chaque option avec {produit}.'],['12 à 18 s','Annonce que tu lis tous les commentaires.']],
+     cta:'Réponds A ou B en commentaire.'},
+    {nom:'Offre limitée',
+     hooks:['Plus que quelques pièces disponibles.','Cette semaine seulement.','Dernier lot avant la prochaine fabrication.'],
+     beats:[['0 à 3 s','Montre le stock restant ou le dernier lot préparé.'],['3 à 15 s','Explique l\'offre : prix {prix}, date limite, quantité réelle. Ne mens jamais sur le stock.'],['15 à 22 s','Rappelle {avantage}.']],
+     cta:'Réserve maintenant sur WhatsApp : {contact}.'}
+  ];
+  var HOURS=['12 h 15 à 13 h','19 h à 20 h','18 h 30 à 19 h 30','20 h à 21 h'];
+
+  function cap(s){return s? s.charAt(0).toUpperCase()+s.slice(1):s}
+  function fill(t,v){return t.replace(/\{(\w+)\}/g,function(_,k){return v[k]!==undefined&&v[k]!==''?v[k]:'…'})}
+  function slug(s){return (s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-zA-Z0-9]/g,'').toLowerCase()}
+
+  function plan(v){
+    var out=[], i, f, h, hook, tags, w;
+    var base=slug(v.produit.replace(/^(le|la|les|l'|un|une|des|du)\s+/i,'')).slice(0,24);
+    for(i=0;i<30;i++){
+      f=FORMATS[i%FORMATS.length];
+      h=Math.floor(i/FORMATS.length)%f.hooks.length;
+      hook=cap(fill(f.hooks[h],v));
+      tags=['#pourtoi','#fyp','#'+(slug(v.ville)||'ville'),'#'+(base||'produit'),'#petitbusiness','#commandeenligne'];
+      out.push({
+        day:i+1, fmt:f.nom, hook:hook, hour:HOURS[i%HOURS.length],
+        beats:f.beats.map(function(b){return {t:b[0], x:cap(fill(b[1],v))}}),
+        cta:cap(fill(f.cta,v)),
+        caption:hook+'\n\n'+cap(v.avantage)+'. '+cap(v.prix)+'. '+v.ville+'.\nCommande : '+v.contact+'\n\n'+tags.join(' '),
+        tags:tags.join(' ')
+      });
+    }
+    return out;
+  }
+
+  var state={items:[],week:0,done:{}};
+  var daysEl=document.getElementById('days');
+
+  function load(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+  function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+  function values(){
+    var v={};
+    FIELDS.forEach(function(k){v[k]=document.getElementById(k).value.trim()});
+    return v;
+  }
+  function textOf(d){
+    return 'Jour '+d.day+' · '+d.fmt+' · à poster vers '+d.hour+'\n\nACCROCHE : '+d.hook+'\n\n'+
+      d.beats.map(function(b){return b.t+' : '+b.x}).join('\n')+'\nFIN : '+d.cta+'\n\nLÉGENDE :\n'+d.caption;
+  }
+  function esc(s){return s.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+  function render(){
+    var shown=state.items.filter(function(d){return state.week===0||Math.ceil(d.day/7)===state.week});
+    daysEl.innerHTML=shown.map(function(d){
+      var isDone=!!state.done[d.day];
+      return '<li><details class="day'+(isDone?' done':'')+'" data-day="'+d.day+'"><summary>'+
+        '<span class="num">'+d.day+'</span>'+
+        '<span class="stack"><span class="fmt">'+esc(d.fmt)+'</span><span class="hook">'+esc(d.hook)+'</span></span>'+
+        '<span class="chev" aria-hidden="true">›</span></summary>'+
+        '<div class="detail">'+
+          '<div class="kv"><span>Heure conseillée : <b>'+esc(d.hour)+'</b></span><span>Durée : <b>15 à 30 s</b></span></div>'+
+          '<ul class="beats">'+d.beats.map(function(b){return '<li><b>'+esc(b.t)+'</b><span>'+esc(b.x)+'</span></li>'}).join('')+
+          '<li><b>Fin</b><span>'+esc(d.cta)+'</span></li></ul>'+
+          '<div><div class="tag" style="margin-bottom:6px">Légende</div><div class="caption" data-cap="'+d.day+'">'+esc(d.caption)+'</div></div>'+
+          '<div class="row">'+
+            '<button class="btn small" data-copy="'+d.day+'" type="button">Copier cette vidéo</button>'+
+            '<button class="btn small ghost" data-done="'+d.day+'" type="button" aria-pressed="'+isDone+'">'+(isDone?'Publiée ✓':'Marquer comme publiée')+'</button>'+
+          '</div>'+
+        '</div></details></li>';
+    }).join('');
+    var n=Object.keys(state.done).filter(function(k){return state.done[k]}).length;
+    document.getElementById('count').textContent=n+(n>1?' vidéos publiées':' vidéo publiée')+' sur 30';
+    document.getElementById('pct').textContent=Math.round(n/30*100)+' %';
+    document.getElementById('fill').style.width=(n/30*100)+'%';
+  }
+
+  function buildWeeks(){
+    var labels=['Tout','Semaine 1','Semaine 2','Semaine 3','Semaine 4','Semaine 5'];
+    var el=document.getElementById('weeks');
+    el.innerHTML=labels.map(function(l,i){return '<button type="button" data-w="'+i+'" aria-pressed="'+(state.week===i)+'">'+l+'</button>'}).join('');
+  }
+
+  function copyText(text, node, btn){
+    function fallback(){
+      try{var r=document.createRange();r.selectNodeContents(node);var s=window.getSelection();s.removeAllRanges();s.addRange(r)}catch(e){}
+      btn.textContent='Sélectionné : copie à la main';
+    }
+    try{
+      navigator.clipboard.writeText(text).then(function(){
+        var old=btn.textContent;btn.textContent='Copié ✓';setTimeout(function(){btn.textContent=old},1600);
+      },fallback);
+    }catch(e){fallback()}
+  }
+
+  document.getElementById('form').addEventListener('submit',function(e){
+    e.preventDefault();
+    var v=values();
+    save('st_values',v);
+    state.items=plan(v); state.week=0; state.done={}; save('st_done',{});
+    buildWeeks(); render();
+    document.getElementById('weeks').scrollIntoView({behavior:'smooth',block:'start'});
+  });
+
+  document.getElementById('copyall').addEventListener('click',function(e){
+    var btn=e.currentTarget;
+    var all=state.items.map(textOf).join('\n\n————————\n\n');
+    var tmp=document.createElement('div');tmp.textContent=all;tmp.style.cssText='position:fixed;left:-9999px;white-space:pre';
+    document.body.appendChild(tmp);
+    copyText(all,tmp,btn);
+    setTimeout(function(){tmp.remove()},1800);
+  });
+
+  document.getElementById('weeks').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-w]'); if(!b) return;
+    state.week=+b.dataset.w; buildWeeks(); render();
+  });
+
+  daysEl.addEventListener('click',function(e){
+    var c=e.target.closest('[data-copy]');
+    if(c){
+      var d=state.items[+c.dataset.copy-1];
+      copyText(textOf(d),daysEl.querySelector('[data-cap="'+d.day+'"]'),c);
+      return;
+    }
+    var m=e.target.closest('[data-done]');
+    if(m){
+      var k=+m.dataset.done; state.done[k]=!state.done[k]; save('st_done',state.done);
+      var open=daysEl.querySelector('details[open]'); var openDay=open?open.dataset.day:null;
+      render();
+      if(openDay){var again=daysEl.querySelector('details[data-day="'+openDay+'"]'); if(again) again.open=true;}
+    }
+  });
+
+  var saved=load('st_values');
+  if(saved){FIELDS.forEach(function(k){if(saved[k]!==undefined) document.getElementById(k).value=saved[k]})}
+  var d0=load('st_done'); if(d0) state.done=d0;
+  state.items=plan(values());
+  buildWeeks(); render();
+})();
+</script>
+
+</body></html>
